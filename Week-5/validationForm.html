@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Application Form</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+        background-color:gray;
+        display:flex;
+        justify-content: center;
+        align-items: center;
+        min-height:auto;
+      }
+
+      .container {
+        background-color:skyblue;
+        padding: 40px 40px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        width: 400px;
+      }
+
+      h1 {
+        text-align: center;
+        color: #333;
+      }
+
+      label {
+        display: block;
+        margin-top: 10px;
+        margin-bottom: 5px;
+        font-weight: bold;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      select,
+      textarea {
+        width: 100%;
+        padding: 8px;
+        border: 2px solid #c00;
+        border-radius: 5px;
+      }
+
+      input[type="radio"] {
+        margin-right: 5px;
+      }
+
+      input[type="submit"] {
+        width: 100%;
+        padding: 10px;
+        background-color: #c00;
+        color: black;
+        border: none;
+        border-radius: 5px;
+        margin-top: 20px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+
+      input[type="submit"]:hover {
+        background-color: #900;
+      }
+
+      .data-section {
+        margin-top: 30px;
+      }
+
+      .data-box {
+        background-color: grey;
+        border: 1px solid #ccc;
+        padding: 15px;
+        border-radius: 5px;
+      }
+
+      hr {
+        margin: 15px ;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <form id="myForm">
+        <h1>Application Form</h1>
+        <hr />
+
+        <label>Name:</label>
+        <input
+          type="text"
+          name="firstname"
+          required
+          placeholder="Enter your full name"
+        />
+
+        <label>Gender:</label>
+        <label><input type="radio" value="male" name="gender" /> Male</label>
+        <label
+          ><input type="radio" value="female" name="gender" /> Female</label
+        >
+
+        <label>Age:</label>
+        <input type="number" name="age" required placeholder="Enter your age" />
+
+        <label>Qualification:</label>
+        <select name="qualification" required>
+          <option value="10th">10th</option>
+          <option value="12th">12th</option>
+          <option value="BCA">BCA</option>
+        </select>
+
+        <label>Address:</label>
+        <textarea
+          name="address"
+          rows="3"
+          placeholder="Enter your address"
+          required
+        ></textarea>
+
+        <label>Marks (%):</label>
+        <input type="number" name="marks" />
+        <br><br>
+        <input type="number" name="marks" />
+        <br><br>
+        <input type="number" name="marks" />
+        <br><br>
+        <input type="number" name="marks" />
+        <br><br>
+        <input type="number" name="marks" />
+
+        <input type="submit" value="Submit" />
+      </form>
+
+      <div class="data-section">
+        <h2>Submitted Data:</h2>
+        <div id="output" class="data-box"></div>
+      </div>
+    </div>
+
+    <script>
+      document
+        .getElementById("myForm")
+        .addEventListener("submit", function (event) {
+          event.preventDefault();
+
+          const formData = new FormData(this);
+          const firstname = formData.get("firstname");
+          const gender = formData.get("gender");
+          const qualification = formData.get("qualification");
+          const address = formData.get("address");
+          const age = formData.get("age");
+
+          const marks = formData
+            .getAll("marks")
+            .map(Number)
+            .filter((m) => !isNaN(m));
+          const sum = marks.reduce((a, b) => a + b, 0);
+          const avg = marks.length > 0 ? (sum / marks.length).toFixed(2) : 0;
+
+          document.getElementById("output").innerHTML = `
+          <p><strong>Name:</strong> ${firstname}</p>
+          <p><strong>Gender:</strong> ${gender}</p>
+          <p><strong>Age:</strong> ${age}</p>
+          <p><strong>Qualification:</strong> ${qualification}</p>
+          <p><strong>Address:</strong> ${address}</p>
+          <p><strong>Marks:</strong> ${marks.join(", ")}</p>
+          <p><strong>Sum of Marks:</strong> ${sum}</p>
+          <p><strong>Average Marks:</strong> ${avg}</p>
+        `;
+        });
+    </script>
+  </body>
+</html>

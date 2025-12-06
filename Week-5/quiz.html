@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz with Timer</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f0f0f0;
+        padding: 20px;
+      }
+
+      .quiz-container {
+        background: white;
+        width: 500px;
+        margin: auto;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+      }
+
+      .question {
+        font-size: 20px;
+        margin-bottom: 20px;
+      }
+
+      .options button {
+        display: block;
+        margin: 10px 0;
+        width: 100%;
+        padding: 10px;
+        border: none;
+        border-radius: 5px;
+        background: #f3f3f3;
+        cursor: pointer;
+      }
+
+      .options button:hover {
+        background: #ddd;
+      }
+
+      .timer {
+        font-size: 18px;
+        font-weight: bold;
+        color: #d9534f;
+        text-align: right;
+      }
+
+      #next-btn {
+        margin-top: 20px;
+        padding: 10px 20px;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        display: none;
+      }
+
+      #score-container {
+        display: none;
+        font-size: 24px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="quiz-container">
+      <div class="timer">Time Left: <span id="time">15</span> sec</div>
+      <div id="quiz">
+        <div class="question" id="question">Question will go here</div>
+        <div class="options" id="options"></div>
+        <button id="next-btn">Next</button>
+      </div>
+      <div id="score-container"></div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          question: "What is the capital of India?",
+          options: ["Mumbai", "Delhi", "Kolkata", "Chennai"],
+          answer: "Delhi",
+        },
+        {
+          question: "What is your state?",
+          options: ["Goa", "Haryana", "Punjab", "H.P."],
+          answer: "H.P.",
+        },
+        {
+          question: "What is tha full form of RAM?",
+          options: [
+            "Random Available Memory",
+            "Readily Available Memory",
+            "Read Access Memory",
+            "Random Access Memory",
+          ],
+          answer: "Random Access Memory",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let timeLeft = 15;
+      let timer;
+
+      const questionEl = document.getElementById("question");
+      const optionsEl = document.getElementById("options");
+      const timeEl = document.getElementById("time");
+      const nextBtn = document.getElementById("next-btn");
+      const scoreContainer = document.getElementById("score-container");
+
+      function startQuiz() {
+        showQuestion();
+        startTimer();
+      }
+
+      function showQuestion() {
+        clearInterval(timer);
+        timeLeft = 30;
+        timeEl.textContent = timeLeft;
+        const q = quizData[currentQuestion];
+        questionEl.textContent = q.question;
+        optionsEl.innerHTML = "";
+
+        q.options.forEach((option) => {
+          const btn = document.createElement("button");
+          btn.textContent = option;
+          btn.onclick = () => checkAnswer(option);
+          optionsEl.appendChild(btn);
+        });
+
+        nextBtn.style.display = "none";
+        startTimer();
+      }
+
+      function startTimer() {
+        timer = setInterval(() => {
+          timeLeft--;
+          timeEl.textContent = timeLeft;
+          if (timeLeft === 0) {
+            clearInterval(timer);
+            disableOptions();
+            nextBtn.style.display = "inline-block";
+          }
+        }, 1000);
+      }
+
+      function checkAnswer(selected) {
+        const correct = quizData[currentQuestion].answer;
+        const buttons = optionsEl.querySelectorAll("button");
+        buttons.forEach((btn) => {
+          btn.disabled = true;
+          if (btn.textContent === correct) {
+            btn.style.backgroundColor = "#28a745"; // green
+          } else if (btn.textContent === selected) {
+            btn.style.backgroundColor = "#dc3545"; // red
+          }
+        });
+
+        if (selected === correct) {
+          score++;
+        }
+
+        clearInterval(timer);
+        nextBtn.style.display = "inline-block";
+      }
+
+      function disableOptions() {
+        const correct = quizData[currentQuestion].answer;
+        const buttons = optionsEl.querySelectorAll("button");
+        buttons.forEach((btn) => {
+          btn.disabled = true;
+          if (btn.textContent === correct) {
+            btn.style.backgroundColor = "bule";
+          }
+        });
+      }
+
+      nextBtn.addEventListener("click", () => {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          showQuestion();
+        } else {
+          showScore();
+        }
+      });
+
+      function showScore() {
+        document.getElementById("quiz").style.display = "none";
+        scoreContainer.style.display = "block";
+        scoreContainer.innerHTML = `You scored ${score} out of ${quizData.length}`;
+      }
+
+      startQuiz();
+    </script>
+  </body>
+</html>

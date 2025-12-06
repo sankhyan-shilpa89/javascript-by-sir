@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Employee Form & Table</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 5px;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background-color: grey;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+
+      .form-container,
+      .table-container {
+        background-color: lightcyan;
+        padding: 30px 40px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        width: 700px;
+      }
+
+      h2 {
+        text-align: center;
+        margin-bottom: 10px;
+        color: #333;
+        font-size: 24px;
+      }
+
+      hr {
+        border: none;
+        border-top: 5px solid #aaa;
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #555;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      input[type="date"],
+      select {
+        width: 100%;
+        padding: 8px 10px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+
+      .radio-group,
+      .checkbox-group {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 15px;
+      }
+
+      .form-actions {
+        text-align: center;
+        margin-top: 20px;
+      }
+
+      .form-actions button {
+        padding: 10px 20px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      .form-actions button:hover {
+        background-color: #0056b3;
+      }
+
+      table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+        background-color: white;
+      }
+
+      th,
+      td {
+        border: 1px solid #ccc;
+        padding: 10px;
+        text-align: center;
+      }
+
+      th {
+        background-color: #eee;
+      }
+
+      #addNewBtn {
+        display: block;
+        margin: 20px auto 0;
+        padding: 10px 20px;
+        background-color: #28a745;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      #addNewBtn:hover {
+        background-color: #218838;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .action-buttons {
+        display: flex;
+        flex-direction: row;
+        gap: 9px;
+        justify-content: center;
+        flex-wrap: nowrap;
+      }
+
+      .action-btn {
+        min-width: 40px;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      .edit-btn {
+        background-color: orange;
+        color: white;
+      }
+
+      .delete-btn {
+        background-color: red;
+        color: white;
+      }
+
+      .view-btn {
+        background-color: teal;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="form-container" id="formContainer">
+      <h2>Employee Form</h2>
+      <hr />
+
+      <label>Name:</label>
+      <input type="text" id="empName" placeholder="Enter your full name" />
+
+      <label>Age:</label>
+      <input type="number" id="empAge" placeholder="Enter your age" />
+
+      <label>Employee ID:</label>
+      <input type="text" id="empId" placeholder="Enter your employee ID" />
+
+      <label>Joining Year:</label>
+      <input type="date" id="empJoiningYear" />
+
+      <label>Qualification:</label>
+      <select id="empQua">
+        <option value="10th">10th</option>
+        <option value="12th">12th</option>
+        <option value="BCA">BCA</option>
+      </select>
+
+      <label>Department:</label>
+      <select id="empDept">
+        <option value="Digital Marketing">Digital Marketing</option>
+        <option value="Data Analyst">Data Analyst</option>
+        <option value="Full Stack">Full Stack</option>
+        <option value="iOS">iOS</option>
+        <option value="UI/UX">UI/UX</option>
+      </select>
+
+      <label>Gender:</label>
+      <div class="radio-group">
+        <label><input type="radio" name="gender" value="Male" /> Male</label>
+        <label
+          ><input type="radio" name="gender" value="Female" /> Female</label
+        >
+      </div>
+
+      <label>Salary:</label>
+      <input type="number" id="empSalary" placeholder="Enter your salary" />
+
+      <label>Marital Status:</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" name="married" /> Married</label>
+        <label><input type="checkbox" name="single" /> Unmarried</label>
+      </div>
+
+      <div class="form-actions">
+        <button onclick="addEmployee()">Add Employee</button>
+        <button onclick="submitForm()">Submit</button>
+      </div>
+    </div>
+
+    <div class="table-container hidden" id="tableContainer">
+      <h2>Employee List</h2>
+      <hr />
+      <table>
+        <thead>
+          <tr>
+            <th>S.No.</th>
+            <th>Name</th>
+            <th>ID</th>
+            <th>Department</th>
+            <th>Salary</th>
+            <th>Gender</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <button id="addNewBtn" onclick="showForm()">Add Another Employee</button>
+    </div>
+
+    <script>
+      const employees = [];
+
+      function addEmployee() {
+        const name = document.getElementById("empName").value;
+        const age = document.getElementById("empAge").value;
+        const id = document.getElementById("empId").value;
+        const joiningyear = document.getElementById("empJoiningYear").value;
+        const qualification = document.getElementById("empQua").value;
+        const department = document.getElementById("empDept").value;
+        const gender =
+          document.querySelector('input[name="gender"]:checked')?.value || "";
+        const salary = document.getElementById("empSalary").value;
+
+        let maritalStatus = "";
+        if (document.querySelector('input[name="married"]').checked) {
+          maritalStatus = "Married";
+        } else if (document.querySelector('input[name="single"]').checked) {
+          maritalStatus = "Unmarried";
+        }
+
+        if (
+          name &&
+          id &&
+          department &&
+          age &&
+          salary &&
+          joiningyear &&
+          qualification &&
+          gender &&
+          maritalStatus
+        ) {
+          employees.push({
+            name,
+            id,
+            department,
+            salary,
+            gender,
+          });
+          alert("Employee added!");
+
+          // Clear form
+          document.getElementById("empName").value = "";
+          document.getElementById("empId").value = "";
+          document.getElementById("empAge").value = "";
+          document.getElementById("empJoiningYear").value = "";
+          document.getElementById("empDept").value = "";
+          document.getElementById("empQua").value = "";
+          document.getElementById("empSalary").value = "";
+          document
+            .querySelectorAll('input[name="gender"]')
+            .forEach((el) => (el.checked = false));
+          document
+            .querySelectorAll(".checkbox-group input")
+            .forEach((el) => (el.checked = false));
+        } else {
+          alert("Please fill all fields!");
+        }
+      }
+
+      function submitForm() {
+        if (employees.length === 0) {
+          alert("No employees to submit!");
+          return;
+        }
+
+        const formContainer = document.getElementById("formContainer");
+        const tableContainer = document.getElementById("tableContainer");
+        const tbody = document.getElementById("tableBody");
+
+        formContainer.classList.add("hidden");
+        tableContainer.classList.remove("hidden");
+        tbody.innerHTML = "";
+
+        employees.forEach((emp, index) => {
+          const row = `<tr>
+            <td>${index + 1}</td>
+            <td>${emp.name}</td>
+            <td>${emp.id}</td>
+            <td>${emp.department}</td>
+            <td>${emp.salary}</td>
+            <td>${emp.gender}</td>
+            <td>
+              <div class="action-buttons">
+              <button class="action-btn view-btn" onclick="viewEmployee(${index})">View</button>
+            <button class="action-btn edit-btn" onclick="editEmployee(${index})">Edit</button>
+            <button class="action-btn delete-btn" onclick="deleteEmployee(${index})">Delete</button>
+            </div>
+            </td>
+          </tr>`;
+          tbody.innerHTML += row;
+        });
+      }
+
+      function showForm() {
+        document.getElementById("formContainer").classList.remove("hidden");
+        document.getElementById("tableContainer").classList.add("hidden");
+      }
+      function viewEmployee(index) {
+        const emp = employees[index];
+        alert(
+          `Name:${emp.name}\nID:${imp.id}\nDepartment:${emp.department}\nSalary:${emp.salary}\nGender:${emp.gender}`
+        );
+      }
+      function editEmployee(index) {
+        const newName = prompt("Enter new name", employees[index].name);
+        if (newName) {
+          employees[index].name = newName;
+          submitForm(); // Re-render table
+        }
+      }
+
+      function deleteEmployee(index) {
+        if (confirm("Are you sure you want to delete this employee?")) {
+          employees.splice(index, 1);
+          submitForm(); // Re-render table
+        }
+      }
+    </script>
+  </body>
+</html>
